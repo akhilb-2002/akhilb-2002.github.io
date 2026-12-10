@@ -11,10 +11,15 @@ import { newsData } from "@/data/news";
 import { ExperienceEntry } from "@/components/experience-entry";
 import { experienceData } from "@/data/experience";
 import { PortfolioEntry } from "@/components/portfolio-entry";
-import { portfolioData } from "@/data/portfolio";
+import { PortfolioModal } from "@/components/portfolio-modal";
+import { portfolioData, Portfolio } from "@/data/portfolio";
 import { sectionOrder, Section } from "@/data/section-order";
+import { useCallback, useState } from "react";
 
 export default function Home() {
+  const [openProject, setOpenProject] = useState<Portfolio | null>(null);
+  const closeProject = useCallback(() => setOpenProject(null), []);
+
   return (
     <div className="min-h-screen bg-background">
       {/* Don't have a great call on whether max-w-screen-xl is better */}
@@ -122,9 +127,13 @@ export default function Home() {
                         <h2 className="font-serif text-md mb-12 tracking-wide uppercase">
                           Research Projects
                         </h2>
-                        <div className="space-y-12">
+                        <div className="space-y-5">
                           {portfolioData.map((portfolio, index) => (
-                            <PortfolioEntry key={index} portfolio={portfolio} />
+                            <PortfolioEntry
+                              key={index}
+                              portfolio={portfolio}
+                              onOpen={() => setOpenProject(portfolio)}
+                            />
                           ))}
                         </div>
                       </section>
@@ -137,6 +146,7 @@ export default function Home() {
           </div>
         </div>
       </div>
+      <PortfolioModal portfolio={openProject} onClose={closeProject} />
     </div>
   );
 }

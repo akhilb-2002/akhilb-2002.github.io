@@ -43,7 +43,7 @@ export const aboutMe: AboutMe = {
   githubUsername: "akhilb-2002",
   linkedinUsername: "akhil-b-650a2622a",
   twitterUsername: "akhil2002b",
-  blogUrl:  "https://akhils-blogs.ghost.io" ,//"/Blogs/index.html", // Link to the static blog index
+  blogUrl: "/blog/index.html", // Static copy of the Ghost blog (public/blog)
   cvUrl: "https://",
   personalUrl: "/travel/index.html", //Link to places visited site
   institutionUrl: "https://global.honda/jp/RandD/",

@@ -35,6 +35,14 @@
     for (const p of trip.photos) photos.push({ ...p, code, country: trip.name });
   }
 
+  // Mountain hikes (from hikes.js): a marker at the summit opens the hike window.
+  const hikes = (typeof HIKES !== "undefined" && window.HikeWindow ? HIKES : []).map((h) => {
+    const top = (h.waypoints || []).find((w) => /summit|peak/i.test(w.kind || ""));
+    const last = (h.route || [])[(h.route || []).length - 1];
+    const at = top ? [top.lat, top.lng] : last || null;
+    return at ? { hike: h, lat: at[0], lng: at[1] } : null;
+  }).filter(Boolean);
+
   const land = { coarse: null, fine: null };
   let base = null;      // layout at zoom 1: world size W x H, screen VW x VH, ...
   let level = -1;       // current detail level (tile size = S0 / 2^level)
@@ -75,6 +83,7 @@
     base = { W, H, VW, VH, S0, cols0, rows0, proj };
 
     for (const p of photos) p.xy = proj([p.lng, p.lat]);
+    for (const h of hikes) h.xy = proj([h.lng, h.lat]);
 
     const dpr = window.devicePixelRatio || 1;
     canvas.width = Math.round(VW * dpr);
@@ -199,6 +208,11 @@
       spot.el.style.top = sy + "px";
       spot.el.style.setProperty("--s", t + "px");
     }
+    for (const h of hikes) {
+      if (!h.el) continue;
+      h.el.style.left = transform.x + h.xy[0] * transform.k + "px";
+      h.el.style.top = transform.y + h.xy[1] * transform.k + "px";
+    }
     if (label && !label.hidden && label.spot) placeLabel(label.spot);
 
     mapView.classList.toggle("zoomed", k > 1.01);
@@ -291,6 +305,37 @@
       btn.addEventListener("mouseleave", hide);
       btn.addEventListener("blur", hide);
       spot.el = btn;
+      spotsEl.appendChild(btn);
+    }
+
+    for (const h of hikes) {
+      const btn = document.createElement("button");
+      btn.className = "hike-pin";
+      const text = `${h.hike.name} hike · ${h.hike.zone}`;
+      btn.setAttribute("aria-label", text);
+      btn.innerHTML =
+        '<svg viewBox="0 0 22 20" aria-hidden="true"><path class="m" d="M1 19 8.4 5.5l3.6 6 2.4-3.4L21 19z"/>' +
+        '<path class="s" d="M8.4 5.5l2 3.4-1.8 1.3-1.7-1.3z"/></svg>';
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeWindow();
+        label.hidden = true;
+        window.HikeWindow.open(h.hike);
+      });
+      btn.addEventListener("dblclick", (e) => e.stopPropagation());
+      const spot = { get x() { return h.xy[0]; }, get y() { return h.xy[1] - 16 / transform.k; } };
+      const show = () => {
+        label.textContent = text;
+        label.spot = spot;
+        placeLabel(spot);
+        label.hidden = false;
+      };
+      const hide = () => (label.hidden = true);
+      btn.addEventListener("mouseenter", show);
+      btn.addEventListener("focus", show);
+      btn.addEventListener("mouseleave", hide);
+      btn.addEventListener("blur", hide);
+      h.el = btn;
       spotsEl.appendChild(btn);
     }
 
