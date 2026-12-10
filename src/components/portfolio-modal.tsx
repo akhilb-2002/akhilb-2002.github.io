@@ -11,7 +11,7 @@ const TRANSITION_MS = 300;
 const linkifyHtml = (html: string) =>
   html.replace(
     /<a /g,
-    '<a target="_blank" rel="noopener noreferrer" class="underline text-zinc-900 hover:text-zinc-600 transition-colors duration-300" '
+    '<a target="_blank" rel="noopener noreferrer" class="underline text-zinc-900 hover:text-zinc-600 transition-colors duration-300" ',
   );
 
 function ModalLink({ href, label }: { href: string; label: string }) {
@@ -49,7 +49,7 @@ export function PortfolioModal({
       returnFocusRef.current = document.activeElement as HTMLElement | null;
       setShown(portfolio);
       const raf = requestAnimationFrame(() =>
-        requestAnimationFrame(() => setVisible(true))
+        requestAnimationFrame(() => setVisible(true)),
       );
       return () => cancelAnimationFrame(raf);
     }
@@ -93,7 +93,6 @@ export function PortfolioModal({
     ...(shown.gallery ?? []),
   ];
   const learnings = shown.learnings ?? [];
-  const isDev = process.env.NODE_ENV === "development";
 
   return createPortal(
     <div
@@ -131,40 +130,35 @@ export function PortfolioModal({
         </button>
 
         {/* Left: pictures */}
-        <div className="md:w-1/2 shrink-0 bg-white border-b md:border-b-0 md:border-r border-zinc-200 p-6 md:overflow-y-auto space-y-6">
-          {images.map((img, i) => (
-            <figure key={img.src + i} className="space-y-2">
-              <a
-                href={img.src}
-                target="_blank"
-                rel="noopener noreferrer"
-                title="Open full size"
-                className="block rounded-lg overflow-hidden cursor-zoom-in ring-1 ring-transparent hover:ring-zinc-300 transition-shadow duration-300"
-              >
-                <PortfolioMedia
-                  src={img.src}
-                  poster={"poster" in img ? img.poster : undefined}
-                  alt={img.caption ?? shown.title}
-                  width={1200}
-                  height={900}
-                  className="w-full h-auto rounded-lg"
-                />
-              </a>
-              {img.caption && (
-                <figcaption className="text-xs text-zinc-500 italic">
-                  {img.caption}
-                </figcaption>
-              )}
-            </figure>
-          ))}
-          {isDev && !shown.gallery?.length && (
-            <div className="rounded-lg border border-dashed border-zinc-300 p-8 text-center text-xs text-zinc-400">
-              Space for more pictures: add them to <code>gallery</code> in
-              src/data/portfolio.ts
-              <br />
-              (this note only shows in dev)
-            </div>
-          )}
+        <div className="md:w-1/2 shrink-0 bg-white border-b md:border-b-0 md:border-r border-zinc-200 p-6 md:overflow-y-auto md:flex md:flex-col">
+          {/* my-auto centres short picture sets and still scrolls tall ones */}
+          <div className="space-y-6 md:my-auto">
+            {images.map((img, i) => (
+              <figure key={img.src + i} className="space-y-2">
+                <a
+                  href={img.src}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Open full size"
+                  className="block rounded-lg overflow-hidden cursor-zoom-in ring-1 ring-transparent hover:ring-zinc-300 transition-shadow duration-300"
+                >
+                  <PortfolioMedia
+                    src={img.src}
+                    poster={"poster" in img ? img.poster : undefined}
+                    alt={img.caption ?? shown.title}
+                    width={1200}
+                    height={900}
+                    className="w-full h-auto rounded-lg"
+                  />
+                </a>
+                {img.caption && (
+                  <figcaption className="text-xs text-zinc-500 italic">
+                    {img.caption}
+                  </figcaption>
+                )}
+              </figure>
+            ))}
+          </div>
         </div>
 
         {/* Right: text */}
@@ -208,7 +202,9 @@ export function PortfolioModal({
             </h3>
             <p
               className="font-serif text-sm leading-relaxed text-zinc-700"
-              dangerouslySetInnerHTML={{ __html: linkifyHtml(shown.description) }}
+              dangerouslySetInnerHTML={{
+                __html: linkifyHtml(shown.description),
+              }}
             />
           </section>
 
@@ -219,7 +215,10 @@ export function PortfolioModal({
               </h3>
               <ul className="list-disc pl-5 space-y-2 font-serif text-sm leading-relaxed text-zinc-700 marker:text-zinc-400">
                 {learnings.map((item, i) => (
-                  <li key={i} dangerouslySetInnerHTML={{ __html: linkifyHtml(item) }} />
+                  <li
+                    key={i}
+                    dangerouslySetInnerHTML={{ __html: linkifyHtml(item) }}
+                  />
                 ))}
               </ul>
             </section>
@@ -227,6 +226,6 @@ export function PortfolioModal({
         </div>
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }
